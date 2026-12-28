@@ -4,34 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rhythm" />
   <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)" />
   <title>Rhythm</title>
   <style>
     :root {
+      color-scheme: light dark;
       --bg: #f6f4ef;
       --surface: #fbfaf7;
-      --surface-2: #ece8e0;
-      --text: #2a2926;
-      --muted: #76726a;
-      --border: #dfd9ce;
-      --accent: #4c6b5c;
-      --accent-text: #fbfaf7;
-      --shadow: 0 8px 24px rgba(42, 41, 38, 0.05);
-      --font-date: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --surface-2: #edeae2;
+      --text: #3a3a38;
+      --muted: #8a8882;
+      --border: #e2ded5;
+      --accent: #8d98a7;
+      --accent-soft: #cfd5dd;
+      --accent-text: #ffffff;
+      --shadow: 0 6px 20px rgba(58, 58, 56, 0.04);
       --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      --font-date: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
     }
     html[data-theme="dark"] {
       --bg: #1e1e1e;
       --surface: #262626;
       --surface-2: #303030;
-      --text: #e6e2d8;
-      --muted: #9d988e;
-      --border: #3a3a3a;
+      --text: #e5e5e3;
+      --muted: #9a9a96;
+      --border: #383838;
       --accent: #8d98a7;
-      --accent-text: #181818;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      --accent-soft: #4a4a4a;
+      --accent-text: #ffffff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     * { box-sizing: border-box; }
     body {
@@ -40,228 +44,54 @@
       color: var(--text);
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.45;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    .wrap {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 28px 18px 64px;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    #dateLabel {
-      font-family: var(--font-date);
-      font-size: 28px;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 64px; }
+    header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h1 { font-family: var(--font-date); font-size: 26px; font-weight: 500; margin: 0; }
+    .controls, .toolbar, .row-actions, .add-form, .swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, input, select {
-      font: inherit;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 11px;
-      cursor: pointer;
+      font: inherit; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; cursor: pointer;
     }
     input[type="text"] { cursor: text; }
-    input[type="color"] {
-      width: 32px;
-      height: 30px;
-      padding: 2px;
-      border-radius: 8px;
-      background: transparent;
-    }
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .seg {
-      display: inline-flex;
-      background: var(--surface-2);
-      padding: 3px;
-      border-radius: 11px;
-      gap: 2px;
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .seg button.active {
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 500;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .slot-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .habit-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 2px;
-      border-bottom: 1px solid var(--border);
-    }
-    .habit-row:last-child { border-bottom: none; }
-    .habit-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-    .tick {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      border: 1.6px solid var(--c, var(--text));
-      background: transparent;
-      padding: 0;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      font-size: 12px;
-    }
-    .tick.done {
-      background: var(--c, var(--text));
-      color: var(--surface);
-    }
-    .meta {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
-    .pill {
-      font-size: 11px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-    }
-    .pill.met {
-      background: color-mix(in srgb, var(--c, var(--accent)) 18%, transparent);
-      color: var(--text);
-    }
-    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    input[type="color"] { width: 32px; height: 30px; padding: 2px; background: transparent; }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .toolbar { justify-content: space-between; margin-bottom: 16px; }
+    .seg { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 11px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 8px; font-size: 13px; }
+    .seg button.active { background: var(--surface); color: var(--text); font-weight: 500; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .slot-head, .widget-head, .month-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .slot-head { text-transform: uppercase; letter-spacing: 0.06em; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .habit-row, .widget-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+    .habit-row:last-child, .widget-row:last-child { border-bottom: none; }
+    .habit-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .tick { width: 22px; height: 22px; border-radius: 999px; border: 1.6px solid var(--c, var(--accent)); background: transparent; padding: 0; display: grid; place-items: center; flex-shrink: 0; font-size: 11px; }
+    .tick.done { background: var(--c, var(--accent)); color: #fff; border-color: transparent; }
+    .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+    .pill.met { background: var(--accent-soft); color: var(--text); }
     .mini { padding: 4px 7px; font-size: 12px; color: var(--muted); }
-    .table-scroll { overflow-x: auto; }
-    .matrix {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      min-width: 540px;
-    }
-    .matrix th, .matrix td {
-      padding: 6px 4px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .matrix th:first-child, .matrix td:first-child {
-      text-align: left;
-      position: sticky;
-      left: 0;
-      background: var(--surface);
-      padding-right: 10px;
-      white-space: nowrap;
-    }
-    .matrix .tick { width: 18px; height: 18px; font-size: 10px; }
-    .widget-wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
-    .widget-card {
-      width: 320px;
-      max-width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .widget-title {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .widget-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 0;
-      font-size: 13px;
-      gap: 8px;
-    }
-    .widget-row .tick { width: 19px; height: 19px; }
-    .ring-bar {
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .ring-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.2s ease;
-    }
-    .add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .swatches { display: flex; gap: 5px; }
-    .swatch {
-      width: 20px; height: 20px; border-radius: 999px; border: 2px solid transparent; padding: 0;
-    }
+    .scroll { overflow-x: auto; }
+    .matrix { display: grid; gap: 5px 4px; align-items: center; min-width: max-content; font-size: 12px; }
+    .sticky-name { position: sticky; left: 0; background: var(--surface); padding-right: 10px; white-space: nowrap; }
+    .month-pill { background: var(--accent); color: var(--accent-text); font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px; }
+    .widget-box { width: 320px; max-width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+    .ring-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; }
+    .ring { width: 52px; height: 52px; border-radius: 999px; display: grid; place-items: center; background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface-2) 0); position: relative; flex-shrink: 0; }
+    .ring::after { content: attr(data-label); width: 40px; height: 40px; border-radius: 999px; background: var(--surface); display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+    .swatch { width: 20px; height: 20px; border-radius: 999px; border: 2px solid transparent; padding: 0; }
     .swatch.active { border-color: var(--text); }
-    .hint { font-size: 12px; color: var(--muted); }
+    .muted { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div id="dateLabel"></div>
+      <h1 id="dateLabel"></h1>
       <div class="controls">
-        <button id="themeBtn" title="Cycle Auto / Light / Dark"></button>
+        <button id="themeBtn"></button>
         <button id="exportBtn">Export</button>
         <button id="importBtn">Import</button>
         <input type="file" id="importFile" accept="application/json" hidden />
@@ -271,7 +101,7 @@
     <div class="toolbar">
       <div class="seg" id="viewSeg">
         <button data-view="today" class="active">Today</button>
-        <button data-view="overview">Week & Month</button>
+        <button data-view="overview">Week &amp; Month</button>
         <button data-view="widget">Widget</button>
       </div>
       <div class="seg" id="slotSeg">
@@ -285,85 +115,85 @@
     <div id="viewArea"></div>
 
     <div class="card">
-      <div class="add-row">
-        <input type="text" id="newName" placeholder="New habit..." style="flex:1; min-width:170px;" />
+      <div class="add-form">
+        <input type="text" id="newName" placeholder="New habit..." style="flex:1; min-width:160px;" />
         <select id="newSlot">
           <option value="morning">Morning</option>
           <option value="evening">Evening</option>
           <option value="anytime">Anytime</option>
         </select>
         <select id="newFreq">
-          <option value="0">Daily</option>
-          <option value="1">1x / wk</option>
-          <option value="2">2x / wk</option>
-          <option value="3" selected>3x / wk</option>
-          <option value="4">4x / wk</option>
-          <option value="5">5x / wk</option>
-          <option value="6">6x / wk</option>
+          <option value="7">Daily</option>
+          <option value="3" selected>3x/wk</option>
+          <option value="2">2x/wk</option>
+          <option value="4">4x/wk</option>
+          <option value="5">5x/wk</option>
+          <option value="1">1x/wk</option>
         </select>
         <div class="swatches" id="swatches"></div>
-        <input type="color" id="customColor" value="#4c6b5c" />
+        <input type="color" id="customColor" value="#8d98a7" />
         <button class="primary" id="addBtn">Add</button>
-      </div>
-      <div class="hint" style="margin-top:10px;">
-        Host on GitHub Pages as <code>index.html</code>, open in Safari, then Share → Add to Home Screen.
       </div>
     </div>
   </div>
 
   <script>
+    const STORAGE_KEY = "rhythm_habits_v2";
     const SLOTS = ["morning", "evening", "anytime"];
     const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    const PALETTE = ["#4c6b5c", "#5b6d82", "#8a6856", "#7a5c6b", "#6c6a5e", "#3b3a36"];
-    const STORAGE_KEY = "rhythm_habits_v1";
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
+    const PALETTE = ["#8d98a7", "#95a5a0", "#a6978d", "#9a8f9f", "#8e9ca8", "#7d8590"];
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
     const pad = (n) => String(n).padStart(2, "0");
+
     function dateKey(offset = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offset);
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
-    function formatHeaderDate(d = new Date()) {
-      return `${d.getFullYear()} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+    function fmtFull(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return `${y} ${MONTHS[m - 1]} ${d}`;
     }
-    function formatShortDate(key) {
-      const [, m, day] = key.split("-");
-      return `${MONTHS[Number(m) - 1]} ${Number(day)}`;
+    function fmtShort(key) {
+      const [, m, d] = key.split("-").map(Number);
+      return `${MONTHS[m - 1]} ${d}`;
     }
-    function weekStartKey(offsetDays = 0) {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      const day = (d.getDay() + 6) % 7; // Mon=0
-      d.setDate(d.getDate() - day);
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    function weekKeys() {
+      const now = new Date();
+      const mon = new Date(now);
+      mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + i);
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      });
     }
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      themeMode: "auto", // "auto" | "light" | "dark"
+      themeMode: "auto", // auto | light | dark
       view: "today",
       slotFilter: "ALL",
-      widgetMode: "compact", // "compact" | "grouped"
-      selectedColor: "#4c6b5c",
+      widgetMode: "compact", // compact | grouped
+      selectedColor: "#8d98a7",
       habits: [
-        { id: "h1", name: "Mobility & breath", slot: "morning", weeklyTarget: 0, color: "#4c6b5c" },
-        { id: "h2", name: "Strength session", slot: "anytime", weeklyTarget: 3, color: "#5b6d82" },
-        { id: "h3", name: "Screens off early", slot: "evening", weeklyTarget: 0, color: "#8a6856" }
+        { id: "h1", name: "Morning stretch", slot: "morning", targetPerWeek: 7, color: "#8d98a7" },
+        { id: "h2", name: "Strength session", slot: "anytime", targetPerWeek: 3, color: "#95a5a0" },
+        { id: "h3", name: "Screens off early", slot: "evening", targetPerWeek: 7, color: "#a6978d" }
       ],
       logs: {}
     };
 
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const weeklyCount = (id) => weekKeys().filter(k => state.logs[k]?.[id]).length;
+    const weeklyMet = (h) => h.targetPerWeek > 0 && h.targetPerWeek < 7 && weeklyCount(h.id) >= h.targetPerWeek;
 
     function applyTheme() {
-      const resolved = state.themeMode === "auto"
-        ? (mediaQuery.matches ? "dark" : "light")
-        : state.themeMode;
-      document.documentElement.dataset.theme = resolved;
-      const label = state.themeMode === "auto"
-        ? `Theme: Auto (${resolved})`
-        : `Theme: ${state.themeMode === "dark" ? "Dark" : "Light"}`;
-      document.getElementById("themeBtn").textContent = label;
+      const mode = state.themeMode || "auto";
+      const systemDark = media.matches;
+      const effectiveDark = mode === "auto" ? systemDark : mode === "dark";
+      document.documentElement.dataset.theme = effectiveDark ? "dark" : "light";
+      document.getElementById("themeBtn").textContent =
+        mode === "auto" ? `Auto (${systemDark ? "Dark" : "Light"})` : mode === "dark" ? "Dark" : "Light";
     }
 
     function toggleLog(habitId, key = dateKey()) {
@@ -372,18 +202,6 @@
       else state.logs[key][habitId] = true;
       save();
       render();
-    }
-
-    function weeklyCount(habitId) {
-      const start = weekStartKey(0);
-      return Object.entries(state.logs)
-        .filter(([k, v]) => k >= start && v && v[habitId])
-        .length;
-    }
-
-    function isHabitSatisfiedForWidget(h, today) {
-      if (h.weeklyTarget > 0) return weeklyCount(h.id) >= h.weeklyTarget;
-      return !!state.logs[today]?.[h.id];
     }
 
     function tickBtn(habit, key, size = 22) {
@@ -399,105 +217,73 @@
     }
 
     function visibleHabits() {
-      return state.slotFilter === "ALL"
-        ? state.habits
-        : state.habits.filter(h => h.slot === state.slotFilter);
+      return state.slotFilter === "ALL" ? state.habits : state.habits.filter(h => h.slot === state.slotFilter);
     }
 
     function render() {
       applyTheme();
-      document.getElementById("dateLabel").textContent = formatHeaderDate();
-
-      document.querySelectorAll("#viewSeg button").forEach(b =>
-        b.classList.toggle("active", b.dataset.view === state.view)
-      );
-      document.querySelectorAll("#slotSeg button").forEach(b =>
-        b.classList.toggle("active", b.dataset.slot === state.slotFilter)
-      );
+      const today = dateKey();
+      document.getElementById("dateLabel").textContent = fmtFull(today);
+      document.querySelectorAll("#viewSeg button").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.querySelectorAll("#slotSeg button").forEach(b => b.classList.toggle("active", b.dataset.slot === state.slotFilter));
 
       const sw = document.getElementById("swatches");
       sw.innerHTML = "";
       PALETTE.forEach(c => {
-        const btn = document.createElement("button");
-        btn.className = "swatch" + (state.selectedColor === c ? " active" : "");
-        btn.style.background = c;
-        btn.onclick = () => {
-          state.selectedColor = c;
-          document.getElementById("customColor").value = c;
-          save(); render();
-        };
-        sw.appendChild(btn);
+        const b = document.createElement("button");
+        b.className = "swatch" + (state.selectedColor === c ? " active" : "");
+        b.style.background = c;
+        b.onclick = () => { state.selectedColor = c; document.getElementById("customColor").value = c; save(); render(); };
+        sw.appendChild(b);
       });
 
       const area = document.getElementById("viewArea");
       area.innerHTML = "";
-      const today = dateKey();
       const habits = visibleHabits();
 
       if (state.view === "today") {
-        const slots = state.slotFilter === "ALL" ? SLOTS : [state.slotFilter];
-        slots.forEach(slot => {
+        (state.slotFilter === "ALL" ? SLOTS : [state.slotFilter]).forEach(slot => {
           const group = habits.filter(h => h.slot === slot);
           if (!group.length) return;
           const card = document.createElement("div");
           card.className = "card";
-          const head = document.createElement("div");
-          head.className = "slot-head";
-          const doneToday = group.filter(h => state.logs[today]?.[h.id]).length;
-          head.innerHTML = `<span>${slot}</span><span>${doneToday}/${group.length}</span>`;
-          card.appendChild(head);
-
+          const doneN = group.filter(h => state.logs[today]?.[h.id]).length;
+          card.innerHTML = `<div class="slot-head"><span>${slot}</span><span>${doneN}/${group.length}</span></div>`;
           group.forEach(h => {
             const row = document.createElement("div");
             row.className = "habit-row";
             const left = document.createElement("div");
             left.className = "habit-left";
             left.appendChild(tickBtn(h, today, 22));
-
             const wk = weeklyCount(h.id);
-            const freqPill = h.weeklyTarget > 0
-              ? `<span class="pill ${wk >= h.weeklyTarget ? "met" : ""}" style="--c:${h.color}">${wk}/${h.weeklyTarget} wk</span>`
+            const freq = h.targetPerWeek < 7
+              ? `<span class="pill ${wk >= h.targetPerWeek ? "met" : ""}">${wk}/${h.targetPerWeek} wk</span>`
               : `<span class="pill">daily</span>`;
-
             const info = document.createElement("div");
-            info.innerHTML = `<div>${h.name}</div><div class="meta">${freqPill}<span>${h.slot}</span></div>`;
+            info.innerHTML = `<div>${h.name}</div><div class="meta">${freq}</div>`;
             left.appendChild(info);
 
             const actions = document.createElement("div");
             actions.className = "row-actions";
-
             const freqSel = document.createElement("select");
             freqSel.className = "mini";
-            [0,1,2,3,4,5,6].forEach(n => {
+            [7,1,2,3,4,5,6].forEach(n => {
               const o = document.createElement("option");
-              o.value = n;
-              o.text = n === 0 ? "Daily" : `${n}x/wk`;
-              if (n === h.weeklyTarget) o.selected = true;
+              o.value = n; o.text = n === 7 ? "Daily" : `${n}x/wk`;
+              if (n === h.targetPerWeek) o.selected = true;
               freqSel.appendChild(o);
             });
-            freqSel.onchange = e => { h.weeklyTarget = Number(e.target.value); save(); render(); };
+            freqSel.onchange = e => { h.targetPerWeek = Number(e.target.value); save(); render(); };
 
-            const slotSel = document.createElement("select");
-            slotSel.className = "mini";
-            SLOTS.forEach(s => {
-              const o = document.createElement("option");
-              o.value = s; o.text = s;
-              if (s === h.slot) o.selected = true;
-              slotSel.appendChild(o);
-            });
-            slotSel.onchange = e => { h.slot = e.target.value; save(); render(); };
-
-            const colorInp = document.createElement("input");
-            colorInp.type = "color";
-            colorInp.value = h.color;
-            colorInp.onchange = e => { h.color = e.target.value; save(); render(); };
+            const col = document.createElement("input");
+            col.type = "color"; col.value = h.color;
+            col.onchange = e => { h.color = e.target.value; save(); render(); };
 
             const del = document.createElement("button");
-            del.className = "mini";
-            del.textContent = "×";
+            del.className = "mini"; del.textContent = "×";
             del.onclick = () => { state.habits = state.habits.filter(x => x.id !== h.id); save(); render(); };
 
-            actions.append(freqSel, slotSel, colorInp, del);
+            actions.append(freqSel, col, del);
             row.append(left, actions);
             card.appendChild(row);
           });
@@ -506,176 +292,121 @@
       }
 
       if (state.view === "overview") {
-        // Week matrix
         const wCard = document.createElement("div");
         wCard.className = "card";
-        wCard.innerHTML = `<div class="slot-head"><span>Week</span><span>${formatShortDate(dateKey(-6))} – ${formatShortDate(today)}</span></div>`;
+        wCard.innerHTML = `<div class="month-head"><span class="month-pill">Week</span><span class="muted">${fmtShort(dateKey(-6))} – ${fmtShort(today)}</span></div>`;
+        const wScroll = document.createElement("div"); wScroll.className = "scroll";
+        const wGrid = document.createElement("div"); wGrid.className = "matrix";
         const days = Array.from({ length: 7 }, (_, i) => dateKey(-6 + i));
-        const wScroll = document.createElement("div");
-        wScroll.className = "table-scroll";
-        const wTable = document.createElement("table");
-        wTable.className = "matrix";
-        wTable.innerHTML = `<thead><tr><th>Habit</th>${days.map(d => `<th>${formatShortDate(d)}</th>`).join("")}</tr></thead>`;
-        const wBody = document.createElement("tbody");
+        wGrid.style.gridTemplateColumns = `minmax(130px, auto) repeat(7, 26px)`;
+        wGrid.appendChild(document.createElement("div"));
+        days.forEach(d => { const el = document.createElement("div"); el.className = "muted"; el.style.textAlign = "center"; el.textContent = d.slice(8); wGrid.appendChild(el); });
         habits.forEach(h => {
-          const tr = document.createElement("tr");
-          const td0 = document.createElement("td");
-          td0.textContent = h.name;
-          tr.appendChild(td0);
-          days.forEach(d => {
-            const td = document.createElement("td");
-            td.appendChild(tickBtn(h, d, 18));
-            tr.appendChild(td);
-          });
-          wBody.appendChild(tr);
+          const name = document.createElement("div"); name.className = "sticky-name"; name.textContent = h.name;
+          wGrid.appendChild(name);
+          days.forEach(d => wGrid.appendChild(tickBtn(h, d, 19)));
         });
-        wTable.appendChild(wBody);
-        wScroll.appendChild(wTable);
-        wCard.appendChild(wScroll);
-        area.appendChild(wCard);
+        wScroll.appendChild(wGrid); wCard.appendChild(wScroll); area.appendChild(wCard);
 
-        // Month matrix
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+        const dim = new Date(y, m + 1, 0).getDate();
         const mCard = document.createElement("div");
         mCard.className = "card";
-        mCard.innerHTML = `<div class="slot-head"><span>${MONTHS[month]} ${year}</span><span>Month</span></div>`;
-        const mScroll = document.createElement("div");
-        mScroll.className = "table-scroll";
-        const mTable = document.createElement("table");
-        mTable.className = "matrix";
-        const headers = Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join("");
-        mTable.innerHTML = `<thead><tr><th>Habit</th>${headers}</tr></thead>`;
-        const mBody = document.createElement("tbody");
+        mCard.innerHTML = `<div class="month-head"><span class="month-pill">${MONTHS[m]} ${y}</span><span class="muted">${dim}d</span></div>`;
+        const mScroll = document.createElement("div"); mScroll.className = "scroll";
+        const mGrid = document.createElement("div"); mGrid.className = "matrix";
+        mGrid.style.gridTemplateColumns = `minmax(130px, auto) repeat(${dim}, 20px) 36px`;
+        mGrid.appendChild(document.createElement("div"));
+        for (let d = 1; d <= dim; d++) { const el = document.createElement("div"); el.className = "muted"; el.style.textAlign = "center"; el.textContent = d; mGrid.appendChild(el); }
+        const pctH = document.createElement("div"); pctH.className = "muted"; pctH.style.textAlign = "right"; pctH.textContent = "%"; mGrid.appendChild(pctH);
         habits.forEach(h => {
-          const tr = document.createElement("tr");
-          const td0 = document.createElement("td");
-          td0.textContent = h.name;
-          tr.appendChild(td0);
-          for (let day = 1; day <= daysInMonth; day++) {
-            const key = `${year}-${pad(month + 1)}-${pad(day)}`;
-            const td = document.createElement("td");
-            td.appendChild(tickBtn(h, key, 16));
-            tr.appendChild(td);
+          const name = document.createElement("div"); name.className = "sticky-name"; name.textContent = h.name;
+          mGrid.appendChild(name);
+          let cnt = 0;
+          for (let d = 1; d <= dim; d++) {
+            const k = `${y}-${pad(m + 1)}-${pad(d)}`;
+            if (state.logs[k]?.[h.id]) cnt++;
+            mGrid.appendChild(tickBtn(h, k, 17));
           }
-          mBody.appendChild(tr);
+          const pct = document.createElement("div"); pct.className = "muted"; pct.style.textAlign = "right"; pct.textContent = `${Math.round(cnt / dim * 100)}%`;
+          mGrid.appendChild(pct);
         });
-        mTable.appendChild(mBody);
-        mScroll.appendChild(mTable);
-        mCard.appendChild(mScroll);
-        area.appendChild(mCard);
+        mScroll.appendChild(mGrid); mCard.appendChild(mScroll); area.appendChild(mCard);
       }
 
       if (state.view === "widget") {
-        const modeBar = document.createElement("div");
-        modeBar.className = "toolbar";
-        modeBar.innerHTML = `
-          <div class="seg">
-            <button data-wm="compact" class="${state.widgetMode === "compact" ? "active" : ""}">Compact</button>
-            <button data-wm="grouped" class="${state.widgetMode === "grouped" ? "active" : ""}">Grouped</button>
-          </div>
-        `;
-        modeBar.querySelectorAll("button").forEach(b => {
-          b.onclick = () => { state.widgetMode = b.dataset.wm; save(); render(); };
+        const bar = document.createElement("div");
+        bar.className = "seg"; bar.style.marginBottom = "12px";
+        ["compact", "grouped"].forEach(mode => {
+          const b = document.createElement("button");
+          b.textContent = mode[0].toUpperCase() + mode.slice(1);
+          b.className = state.widgetMode === mode ? "active" : "";
+          b.onclick = () => { state.widgetMode = mode; save(); render(); };
+          bar.appendChild(b);
         });
-        area.appendChild(modeBar);
+        area.appendChild(bar);
 
-        const wrap = document.createElement("div");
-        wrap.className = "widget-wrap";
-        const box = document.createElement("div");
-        box.className = "widget-card";
-
-        const metCount = habits.filter(h => isHabitSatisfiedForWidget(h, today)).length;
-        const pct = habits.length ? Math.round((metCount / habits.length) * 100) : 0;
-
-        box.innerHTML = `
-          <div class="widget-title"><span>${formatShortDate(today)}</span><span>${metCount}/${habits.length}</span></div>
-          <div class="ring-bar"><div class="ring-fill" style="width:${pct}%"></div></div>
-        `;
+        const box = document.createElement("div"); box.className = "widget-box";
+        const satisfied = habits.filter(h => state.logs[today]?.[h.id] || weeklyMet(h)).length;
+        const pct = habits.length ? Math.round(satisfied / habits.length * 100) : 0;
+        box.innerHTML = `<div class="widget-head"><span>${fmtShort(today)}</span><span>${satisfied}/${habits.length}</span></div>`;
 
         if (state.widgetMode === "compact") {
-          habits.forEach(h => {
-            const row = document.createElement("div");
-            row.className = "widget-row";
-            const lbl = document.createElement("span");
-            lbl.textContent = h.name;
-            row.append(lbl, tickBtn(h, today, 19));
-            box.appendChild(row);
+          box.innerHTML += `<div class="ring-row"><div class="ring" style="--pct:${pct}%" data-label="${pct}%"></div><div class="muted">${habits.length - satisfied} left</div></div>`;
+          habits.filter(h => !(state.logs[today]?.[h.id] || weeklyMet(h))).slice(0, 4).forEach(h => {
+            const row = document.createElement("div"); row.className = "widget-row";
+            row.innerHTML = `<span>${h.name}</span>`; row.appendChild(tickBtn(h, today, 19)); box.appendChild(row);
           });
         } else {
-          const slots = state.slotFilter === "ALL" ? SLOTS : [state.slotFilter];
-          slots.forEach(slot => {
-            const group = habits.filter(h => h.slot === slot);
-            if (!group.length) return;
-            const sh = document.createElement("div");
-            sh.className = "hint";
-            sh.style.margin = "8px 0 4px";
-            sh.textContent = slot;
-            box.appendChild(sh);
-            group.forEach(h => {
-              const row = document.createElement("div");
-              row.className = "widget-row";
-              const lbl = document.createElement("span");
-              lbl.textContent = h.name;
-              row.append(lbl, tickBtn(h, today, 19));
-              box.appendChild(row);
+          (state.slotFilter === "ALL" ? SLOTS : [state.slotFilter]).forEach(slot => {
+            const g = habits.filter(h => h.slot === slot);
+            if (!g.length) return;
+            const lbl = document.createElement("div"); lbl.className = "muted"; lbl.style.margin = "8px 0 4px"; lbl.textContent = slot;
+            box.appendChild(lbl);
+            g.forEach(h => {
+              const row = document.createElement("div"); row.className = "widget-row";
+              row.innerHTML = `<span>${h.name}</span>`; row.appendChild(tickBtn(h, today, 19)); box.appendChild(row);
             });
           });
         }
-
-        wrap.appendChild(box);
-        area.appendChild(wrap);
+        area.appendChild(box);
       }
     }
 
-    document.querySelectorAll("#viewSeg button").forEach(b => {
-      b.onclick = () => { state.view = b.dataset.view; save(); render(); };
-    });
-    document.querySelectorAll("#slotSeg button").forEach(b => {
-      b.onclick = () => { state.slotFilter = b.dataset.slot; save(); render(); };
-    });
+    document.querySelectorAll("#viewSeg button").forEach(b => b.onclick = () => { state.view = b.dataset.view; save(); render(); });
+    document.querySelectorAll("#slotSeg button").forEach(b => b.onclick = () => { state.slotFilter = b.dataset.slot; save(); render(); });
     document.getElementById("themeBtn").onclick = () => {
       const order = ["auto", "light", "dark"];
-      state.themeMode = order[(order.indexOf(state.themeMode) + 1) % order.length];
+      state.themeMode = order[(order.indexOf(state.themeMode || "auto") + 1) % order.length];
       save(); render();
     };
-    mediaQuery.addEventListener("change", () => {
-      if (state.themeMode === "auto") render();
-    });
+    media.addEventListener("change", () => { if ((state.themeMode || "auto") === "auto") render(); });
+    window.addEventListener("pageshow", () => { if ((state.themeMode || "auto") === "auto") render(); });
+    document.getElementById("customColor").oninput = e => { state.selectedColor = e.target.value; save(); render(); };
     document.getElementById("addBtn").onclick = () => {
       const inp = document.getElementById("newName");
       const name = inp.value.trim();
       if (!name) return;
       state.habits.push({
-        id: "h_" + Date.now(),
-        name,
+        id: "h_" + Date.now(), name,
         slot: document.getElementById("newSlot").value,
-        weeklyTarget: Number(document.getElementById("newFreq").value),
+        targetPerWeek: Number(document.getElementById("newFreq").value),
         color: state.selectedColor
       });
-      inp.value = "";
-      save(); render();
+      inp.value = ""; save(); render();
     };
     document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `rhythm-${dateKey()}.json`;
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `rhythm-${dateKey()}.json`; a.click();
     };
     document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
-    document.getElementById("importFile").onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+    document.getElementById("importFile").onchange = async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
       try {
-        const parsed = JSON.parse(await file.text());
-        if (Array.isArray(parsed.habits) && parsed.logs && typeof parsed.logs === "object") {
-          state = { ...state, ...parsed };
-          save();
-          render();
-        }
+        const p = JSON.parse(await f.text());
+        if (Array.isArray(p.habits) && p.logs) { state = { ...state, ...p }; save(); render(); }
       } catch (_) {}
       e.target.value = "";
     };
