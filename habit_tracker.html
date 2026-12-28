@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2026 Dec 28" />
+  <title>Minimal Habit Tracker</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #fbfaf7;
+      --surface-2: #edeae2;
+      --text: #3a3a38;
+      --muted: #8a8882;
+      --border: #e2ded5;
+      --accent: #8d98a7;
+      --accent-soft: #cfd5dd;
+      --accent-text: #ffffff;
+      --shadow: 0 6px 20px rgba(58, 58, 56, 0.04);
+      --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      --font-date: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    }
+    [data-theme="dark"] {
+      --bg: #1e1e1e;
+      --surface: #262626;
+      --surface-2: #303030;
+      --text: #e5e5e3;
+      --muted: #9a9a96;
+      --border: #383838;
+      --accent: #8d98a7;
+      --accent-soft: #4a4a4a;
+      --accent-text: #ffffff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 68px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-family: var(--font-date);
+      font-size: 26px;
+      font-weight: 500;
+      margin: 0;
+      letter-spacing: -0.015em;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--muted); }
+    input[type="text"] { cursor: text; }
+    input[type="color"] {
+      width: 34px;
+      height: 32px;
+      padding: 2px;
+      border-radius: 9px;
+      background: transparent;
+    }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tabs, .filters {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 2px;
+    }
+    .tab, .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .tab.active, .filter-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+      box-shadow: 0 1px 2px rgba(42, 41, 38, 0.06);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .slot-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .habit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .habit-row:last-child { border-bottom: none; }
+    .habit-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .tick-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.6px solid var(--c, var(--text));
+      background: transparent;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .tick-circle:active { transform: scale(0.92); }
+    .tick-circle.done {
+      background: var(--c, var(--text));
+      color: var(--surface);
+    }
+    .habit-title { font-size: 15px; font-weight: 450; }
+    .habit-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .slot-pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn { padding: 5px 8px; font-size: 12px; color: var(--muted); }
+
+    /* Widget preview */
+    .widget-switcher {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+    .widget-box {
+      width: 320px;
+      max-width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .widget-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .widget-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    .widget-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+    .widget-item .tick-circle { width: 19px; height: 19px; font-size: 11px; }
+    .widget-ring-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .ring-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      flex-shrink: 0;
+      background: conic-gradient(var(--accent) var(--pct, 0%), var(--surface-2) 0);
+      position: relative;
+    }
+    .ring-badge::after {
+      content: attr(data-label);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .widget-focus-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .freq-pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .freq-pill.met {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    /* Week & Quarter */
+    .week-grid {
+      display: grid;
+      grid-template-columns: minmax(140px, 1.4fr) repeat(7, 1fr);
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .week-cell { display: grid; place-items: center; }
+    .quarter-month {
+      margin-bottom: 18px;
+    }
+    .quarter-month:last-child { margin-bottom: 0; }
+    .quarter-month-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .month-pill {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .month-scroll {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .month-matrix {
+      display: grid;
+      gap: 5px 4px;
+      align-items: center;
+      min-width: max-content;
+    }
+    .matrix-day {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      width: 18px;
+    }
+    .matrix-name {
+      font-size: 12px;
+      padding-right: 10px;
+      white-space: nowrap;
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+    }
+    .matrix-pct {
+      font-size: 11px;
+      color: var(--muted);
+      padding-left: 8px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .matrix-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      color: transparent;
+      cursor: pointer;
+    }
+    .matrix-dot.done {
+      border-color: transparent;
+      color: #fff;
+    }
+    .add-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .swatches { display: flex; gap: 6px; align-items: center; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; padding: 0;
+    }
+    .swatch.active { border-color: var(--text); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .iphone-tip {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="dateLabel"></h1>
+      </div>
+      <div class="controls">
+        <button id="themeBtn">Dark</button>
+        <button id="importBtn">Import JSON</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        <button id="exportBtn">Export JSON</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab active" data-view="today" id="tabToday">Today</button>
+        <button class="tab" data-view="overview" id="tabOverview">Week &amp; Month</button>
+        <button class="tab" data-view="widget" id="tabWidget">Widget</button>
+      </div>
+
+      <div class="filters" id="slotFilters">
+        <button class="filter-btn active" data-slot="ALL" id="filterAll">All</button>
+        <button class="filter-btn" data-slot="morning" id="filterMorning">Morning</button>
+        <button class="filter-btn" data-slot="evening" id="filterEvening">Evening</button>
+        <button class="filter-btn" data-slot="anytime" id="filterAnytime">Anytime</button>
+      </div>
+    </div>
+
+    <div id="viewArea"></div>
+
+    <div class="card">
+      <div class="muted" id="addLabel">Add habit</div>
+      <div class="add-form">
+        <input type="text" id="newName" placeholder="e.g. No screens before bed" style="flex:1; min-width:180px;" />
+        <select id="newSlot">
+          <option value="morning">Morning</option>
+          <option value="evening">Evening</option>
+          <option value="anytime">Anytime</option>
+        </select>
+        <select id="newFreq" title="Target frequency">
+          <option value="daily">Daily</option>
+          <option value="3">3x / week</option>
+          <option value="4">4x / week</option>
+          <option value="5">5x / week</option>
+          <option value="2">2x / week</option>
+          <option value="1">1x / week</option>
+        </select>
+        <div class="swatches" id="swatches"></div>
+        <input type="color" id="customColor" value="#8d98a7" title="Custom color" />
+        <button class="primary" id="addBtn">Add</button>
+      </div>
+      <div class="iphone-tip">iPhone: Save as <code>habit_tracker.html</code> to iCloud Drive, open in Safari, tap Share → Add to Home Screen.</div>
+    </div>
+  </div>
+
+  <script>
+    const SLOTS = ["morning", "evening", "anytime"];
+    const SLOT_LABEL = { morning: "Morning", evening: "Evening", anytime: "Anytime" };
+    const PALETTE = ["#8d98a7", "#95a5a0", "#a6978d", "#9a8f9f", "#8e9ca8", "#7d8590"];
+    const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const STORAGE_KEY = "minimal_habits_v3";
+    const todayKey = (offset = 0) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    };
+    const formatDateFull = (key) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return `${y} ${MONTHS_SHORT[m - 1]} ${d}`;
+    };
+    const formatDateShort = (key) => {
+      const [, m, d] = key.split("-").map(Number);
+      return `${MONTHS_SHORT[m - 1]} ${d}`;
+    };
+    const currentWeekKeys = () => {
+      const now = new Date();
+      const day = now.getDay(); // 0=Sun
+      const diffToMon = (day + 6) % 7;
+      const mon = new Date(now);
+      mon.setDate(now.getDate() - diffToMon);
+      return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(mon);
+        d.setDate(mon.getDate() + i);
+        return d.toISOString().slice(0, 10);
+      });
+    };
+    const weeklyCount = (habitId) => currentWeekKeys().filter(k => state.logs[k]?.[habitId]).length;
+    const isWeeklyGoalMet = (h) => h.targetPerWeek && h.targetPerWeek < 7 && weeklyCount(h.id) >= h.targetPerWeek;
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      theme: "light",
+      view: "today",
+      slotFilter: "ALL",
+      widgetMode: "compact",
+      selectedColor: "#8d98a7",
+      habits: [
+        { id: "h1", name: "Morning stretch & breath", slot: "morning", color: "#8d98a7", targetPerWeek: 7 },
+        { id: "h2", name: "No screens before bed", slot: "evening", color: "#95a5a0", targetPerWeek: 7 },
+        { id: "h3", name: "Strength workout", slot: "anytime", color: "#a6978d", targetPerWeek: 3 }
+      ],
+      logs: {}
+    };
+    if (state.view === "week" || state.view === "quarter") state.view = "overview";
+    if (state.widgetMode === "pills" || state.widgetMode === "focus") state.widgetMode = "compact";
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function toggleLog(habitId, date = todayKey()) {
+      state.logs[date] = state.logs[date] || {};
+      if (state.logs[date][habitId]) delete state.logs[date][habitId];
+      else state.logs[date][habitId] = true;
+      save();
+      render();
+    }
+
+    function calcStreak(habitId) {
+      let n = 0;
+      for (let i = 0; i < 365; i++) {
+        const k = todayKey(-i);
+        if (state.logs[k]?.[habitId]) n++;
+        else if (i === 0) continue;
+        else break;
+      }
+      return n;
+    }
+
+    function circleBtn(habit, date, size = 24) {
+      const done = !!state.logs[date]?.[habit.id];
+      const b = document.createElement("button");
+      b.className = "tick-circle" + (done ? " done" : "");
+      b.style.setProperty("--c", habit.color);
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.innerHTML = done ? "✓" : "";
+      b.onclick = () => toggleLog(habit.id, date);
+      return b;
+    }
+
+    function filteredHabits() {
+      if (state.slotFilter === "ALL") return state.habits;
+      return state.habits.filter(h => h.slot === state.slotFilter);
+    }
+
+    function render() {
+      document.documentElement.dataset.theme = state.theme;
+      document.documentElement.style.colorScheme = state.theme;
+      document.getElementById("dateLabel").textContent = formatDateFull(todayKey());
+      document.getElementById("themeBtn").textContent = state.theme === "light" ? "Dark" : "Light";
+
+      document.querySelectorAll(".tab").forEach(el => {
+        el.classList.toggle("active", el.dataset.view === state.view);
+      });
+      document.querySelectorAll(".filter-btn").forEach(el => {
+        el.classList.toggle("active", el.dataset.slot === state.slotFilter);
+      });
+
+      const sw = document.getElementById("swatches");
+      sw.innerHTML = "";
+      PALETTE.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "swatch" + (state.selectedColor === c ? " active" : "");
+        btn.style.background = c;
+        btn.onclick = () => {
+          state.selectedColor = c;
+          document.getElementById("customColor").value = c;
+          save();
+          render();
+        };
+        sw.appendChild(btn);
+      });
+
+      const area = document.getElementById("viewArea");
+      area.innerHTML = "";
+      const today = todayKey();
+      const habits = filteredHabits();
+
+      if (state.view === "today") {
+        const slotsToRender = state.slotFilter === "ALL" ? SLOTS : [state.slotFilter];
+        slotsToRender.forEach(slot => {
+          const group = habits.filter(h => h.slot === slot);
+          if (!group.length) return;
+          const card = document.createElement("div");
+          card.className = "card";
+          const head = document.createElement("div");
+          head.className = "slot-heading";
+          head.innerHTML = `<span>${SLOT_LABEL[slot]}</span><span>${group.filter(h => state.logs[today]?.[h.id]).length}/${group.length}</span>`;
+          card.appendChild(head);
+
+          group.forEach(h => {
+            const row = document.createElement("div");
+            row.className = "habit-row";
+            const left = document.createElement("div");
+            left.className = "habit-left";
+            left.appendChild(circleBtn(h, today, 24));
+            const info = document.createElement("div");
+            const isWeekly = h.targetPerWeek && h.targetPerWeek < 7;
+            const wkDone = weeklyCount(h.id);
+            const metaText = isWeekly
+              ? `<span class="freq-pill ${wkDone >= h.targetPerWeek ? "met" : ""}">${wkDone}/${h.targetPerWeek} this week</span>`
+              : `<span>${calcStreak(h.id)}d streak</span>`;
+            info.innerHTML = `<div class="habit-title">${h.name}</div><div class="habit-meta"><span class="slot-pill">${SLOT_LABEL[h.slot]}</span>${metaText}</div>`;
+            left.appendChild(info);
+
+            const actions = document.createElement("div");
+            actions.className = "row-actions";
+            const slotSel = document.createElement("select");
+            slotSel.style.padding = "4px 8px";
+            slotSel.style.fontSize = "12px";
+            SLOTS.forEach(s => {
+              const opt = document.createElement("option");
+              opt.value = s;
+              opt.text = SLOT_LABEL[s];
+              if (s === h.slot) opt.selected = true;
+              slotSel.appendChild(opt);
+            });
+            slotSel.onchange = (e) => { h.slot = e.target.value; save(); render(); };
+
+            const freqSel = document.createElement("select");
+            freqSel.style.padding = "4px 8px";
+            freqSel.style.fontSize = "12px";
+            [
+              { v: 7, l: "Daily" },
+              { v: 5, l: "5x/wk" },
+              { v: 4, l: "4x/wk" },
+              { v: 3, l: "3x/wk" },
+              { v: 2, l: "2x/wk" },
+              { v: 1, l: "1x/wk" }
+            ].forEach(o => {
+              const opt = document.createElement("option");
+              opt.value = o.v;
+              opt.text = o.l;
+              if ((h.targetPerWeek || 7) === o.v) opt.selected = true;
+              freqSel.appendChild(opt);
+            });
+            freqSel.onchange = (e) => { h.targetPerWeek = Number(e.target.value); save(); render(); };
+
+            const colorInput = document.createElement("input");
+            colorInput.type = "color";
+            colorInput.value = h.color;
+            colorInput.onchange = (e) => { h.color = e.target.value; save(); render(); };
+
+            const del = document.createElement("button");
+            del.className = "icon-btn";
+            del.textContent = "Delete";
+            del.onclick = () => { state.habits = state.habits.filter(x => x.id !== h.id); save(); render(); };
+
+            actions.append(slotSel, freqSel, colorInput, del);
+            row.append(left, actions);
+            card.appendChild(row);
+          });
+          area.appendChild(card);
+        });
+      }
+
+      if (state.view === "overview") {
+        // 1. This Week card
+        const weekCard = document.createElement("div");
+        weekCard.className = "card";
+        const weekHead = document.createElement("div");
+        weekHead.className = "quarter-month-head";
+        weekHead.innerHTML = `<span class="month-pill">This Week</span><span class="muted">Last 7 days</span>`;
+        weekCard.appendChild(weekHead);
+
+        const days = Array.from({ length: 7 }, (_, i) => todayKey(-6 + i));
+        const grid = document.createElement("div");
+        grid.className = "week-grid";
+        grid.appendChild(document.createElement("div"));
+        days.forEach(d => {
+          const lbl = document.createElement("div");
+          lbl.className = "week-cell muted";
+          lbl.textContent = formatDateShort(d);
+          grid.appendChild(lbl);
+        });
+        habits.forEach(h => {
+          const name = document.createElement("div");
+          const isWeekly = h.targetPerWeek && h.targetPerWeek < 7;
+          const badge = isWeekly
+            ? `<span class="freq-pill ${isWeeklyGoalMet(h) ? "met" : ""}">${weeklyCount(h.id)}/${h.targetPerWeek}</span>`
+            : `<span class="slot-pill">${SLOT_LABEL[h.slot]}</span>`;
+          name.innerHTML = `${h.name} ${badge}`;
+          grid.appendChild(name);
+          days.forEach(d => {
+            const cell = document.createElement("div");
+            cell.className = "week-cell";
+            cell.appendChild(circleBtn(h, d, 20));
+            grid.appendChild(cell);
+          });
+        });
+        weekCard.appendChild(grid);
+        area.appendChild(weekCard);
+
+        // 2. Current Month card
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const label = `${MONTHS_SHORT[month]} ${year}`;
+
+        const monthCard = document.createElement("div");
+        monthCard.className = "card quarter-month";
+        const monthHead = document.createElement("div");
+        monthHead.className = "quarter-month-head";
+        monthHead.innerHTML = `<span class="month-pill">${label}</span><span class="muted">${daysInMonth} days</span>`;
+        monthCard.appendChild(monthHead);
+
+        const scroll = document.createElement("div");
+        scroll.className = "month-scroll";
+        const matrix = document.createElement("div");
+        matrix.className = "month-matrix";
+        matrix.style.gridTemplateColumns = `minmax(120px, auto) repeat(${daysInMonth}, 18px) 38px`;
+
+        // Header row
+        matrix.appendChild(document.createElement("div"));
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dl = document.createElement("div");
+          dl.className = "matrix-day";
+          dl.textContent = day;
+          matrix.appendChild(dl);
+        }
+        const pctHead = document.createElement("div");
+        pctHead.className = "matrix-pct";
+        pctHead.textContent = "%";
+        matrix.appendChild(pctHead);
+
+        // Habit rows
+        habits.forEach(h => {
+          const nameCell = document.createElement("div");
+          nameCell.className = "matrix-name";
+          nameCell.textContent = h.name;
+          matrix.appendChild(nameCell);
+
+          let doneCount = 0;
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dateKey = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const done = !!state.logs[dateKey]?.[h.id];
+            if (done) doneCount++;
+            const dot = document.createElement("button");
+            dot.className = "matrix-dot" + (done ? " done" : "");
+            dot.title = `${h.name} · ${dateKey}`;
+            if (done) dot.style.background = h.color;
+            dot.textContent = done ? "✓" : "";
+            dot.onclick = () => toggleLog(h.id, dateKey);
+            matrix.appendChild(dot);
+          }
+          const pct = Math.round((doneCount / daysInMonth) * 100);
+          const pctCell = document.createElement("div");
+          pctCell.className = "matrix-pct";
+          pctCell.textContent = `${pct}%`;
+          matrix.appendChild(pctCell);
+        });
+
+        scroll.appendChild(matrix);
+        monthCard.appendChild(scroll);
+        area.appendChild(monthCard);
+      }
+
+      if (state.view === "widget") {
+        const switcher = document.createElement("div");
+        switcher.className = "widget-switcher";
+        [
+          { id: "compact", label: "Compact" },
+          { id: "list", label: "Grouped" }
+        ].forEach(opt => {
+          const b = document.createElement("button");
+          b.className = "filter-btn" + (state.widgetMode === opt.id ? " active" : "");
+          b.textContent = opt.label;
+          b.onclick = () => { state.widgetMode = opt.id; save(); render(); };
+          switcher.appendChild(b);
+        });
+        area.appendChild(switcher);
+
+        const box = document.createElement("div");
+        box.className = "widget-box";
+        const isDoneForTodayView = (h) => !!state.logs[today]?.[h.id] || isWeeklyGoalMet(h);
+        const doneToday = habits.filter(isDoneForTodayView).length;
+        const totalToday = habits.length;
+        const pct = totalToday ? Math.round((doneToday / totalToday) * 100) : 0;
+
+        if (state.widgetMode === "compact") {
+          box.innerHTML = `<div class="widget-head"><span>${formatDateFull(today)}</span><span>${doneToday}/${totalToday}</span></div>`;
+          const ringRow = document.createElement("div");
+          ringRow.className = "widget-ring-row";
+          ringRow.innerHTML = `
+            <div class="ring-badge" style="--pct:${pct}%;" data-label="${pct}%"></div>
+            <div>
+              <div style="font-size:14px; font-weight:500;">${pct === 100 ? "All set for today" : `${totalToday - doneToday} remaining`}</div>
+              <div class="muted">Next up</div>
+            </div>
+          `;
+          box.appendChild(ringRow);
+
+          const remaining = habits.filter(h => !isDoneForTodayView(h));
+          const toShow = remaining.length ? remaining.slice(0, 3) : habits.slice(0, 3);
+          toShow.forEach(h => {
+            const item = document.createElement("div");
+            item.className = "widget-item";
+            const span = document.createElement("span");
+            const isWeekly = h.targetPerWeek && h.targetPerWeek < 7;
+            span.innerHTML = isWeekly ? `${h.name} <span class="muted">(${weeklyCount(h.id)}/${h.targetPerWeek})</span>` : h.name;
+            item.append(span, circleBtn(h, today, 19));
+            box.appendChild(item);
+          });
+        }
+
+        if (state.widgetMode === "list") {
+          box.innerHTML = `<div class="widget-head"><span>${formatDateFull(today)}</span><span>Tap circles</span></div>`;
+          const slotsToRender = state.slotFilter === "ALL" ? SLOTS : [state.slotFilter];
+          slotsToRender.forEach(slot => {
+            const group = habits.filter(h => h.slot === slot);
+            if (!group.length) return;
+            const lbl = document.createElement("div");
+            lbl.className = "widget-group-label";
+            lbl.textContent = SLOT_LABEL[slot];
+            box.appendChild(lbl);
+            group.forEach(h => {
+              const item = document.createElement("div");
+              item.className = "widget-item";
+              const span = document.createElement("span");
+              const isWeekly = h.targetPerWeek && h.targetPerWeek < 7;
+              span.innerHTML = isWeekly ? `${h.name} <span class="muted">(${weeklyCount(h.id)}/${h.targetPerWeek})</span>` : h.name;
+              item.append(span, circleBtn(h, today, 19));
+              box.appendChild(item);
+            });
+          });
+        }
+
+        area.appendChild(box);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => { state.view = btn.dataset.view; save(); render(); };
+    });
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => { state.slotFilter = btn.dataset.slot; save(); render(); };
+    });
+    document.getElementById("themeBtn").onclick = () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      save(); render();
+    };
+    document.getElementById("customColor").oninput = (e) => {
+      state.selectedColor = e.target.value;
+      save(); render();
+    };
+    document.getElementById("addBtn").onclick = () => {
+      const inp = document.getElementById("newName");
+      const name = inp.value.trim();
+      const slot = document.getElementById("newSlot").value;
+      const freqVal = document.getElementById("newFreq").value;
+      const targetPerWeek = freqVal === "daily" ? 7 : Number(freqVal);
+      if (!name) return;
+      state.habits.push({ id: "h_" + Date.now(), name, slot, color: state.selectedColor, targetPerWeek });
+      inp.value = "";
+      save(); render();
+    };
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `habits-${todayKey()}.json`;
+      a.click();
+    };
+    document.getElementById("importBtn").onclick = () => {
+      document.getElementById("importFile").click();
+    };
+    document.getElementById("importFile").onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (Array.isArray(parsed.habits) && parsed.logs && typeof parsed.logs === "object") {
+            state = { ...state, ...parsed };
+            save();
+            render();
+          }
+        } catch (_) {}
+      };
+      reader.readAsText(file);
+    };
+
+    render();
+  </script>
+</body>
+</html>
